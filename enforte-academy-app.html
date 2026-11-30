@@ -365,6 +365,13 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .celeb-past summary::-webkit-details-marker{display:none}
 .celeb-past summary::marker{content:""}
 .celeb-past[open]>summary{color:var(--green)}
+/* Product Training (embedded) */
+.pt-wrap{display:flex;flex-direction:column;gap:10px}
+.pt-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#7EAF3C,#2CC0A0);color:#fff;border-radius:18px;padding:12px 16px}
+.pt-bar b{font-size:16px}.pt-bar span{font-size:12.5px;opacity:.92;flex:1;min-width:180px}
+.pt-bar a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)}
+#pt-frame{width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:520px;border:0;border-radius:18px;background:#fff;box-shadow:0 6px 24px rgba(20,40,60,.08)}
+@media(max-width:999px){#pt-frame{height:calc(100dvh - 230px);border-radius:14px}}
 </style>
 <style id="desktop-prototype-theme">
 /* Enforte Academy · Desktop product prototype
@@ -620,6 +627,7 @@ const NAV=[
  {g:"เรียนรู้",items:[
    ["home","หน้าหลัก",'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],
    ["learn","เรียนรู้",'<path d="M4 5h16v13H4z"/><path d="M12 5v13"/>'],
+   ["product","Product Training",'<path d="M9 3h6v4l3 4v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9l3-4z"/><path d="M6 13h12"/>'],
    ["path","Learning Path",'<path d="M6 20V10M12 20V4M18 20v-7"/>'],
    ["kb","คลังความรู้",'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>'],
  ]},
@@ -1475,7 +1483,7 @@ async function deleteKBItem(id){ if(!confirm('ลบเนื้อหานี�
 
 /* ---------- ADMIN: จัดการภารกิจวันนี้ ---------- */
 let MISS_ADMIN=null;
-const MGO_OPTS=[["learn","เรียนรู้"],["kb","คลังความรู้"],["quizsets","ควิซ"],["path","เส้นทางเรียนรู้"],["board","อันดับ"],["rewards","ร้านรางวัล"],["share","แบ่งปัน"],["calendar","ปฏิทิน"],["flash","แฟลชการ์ด"],["chal","แชลเลนจ์"],["life","ชุมชน"],["coach","โค้ช"]];
+const MGO_OPTS=[["learn","เรียนรู้"],["product","Product Training"],["kb","คลังความรู้"],["quizsets","ควิซ"],["path","เส้นทางเรียนรู้"],["board","อันดับ"],["rewards","ร้านรางวัล"],["share","แบ่งปัน"],["calendar","ปฏิทิน"],["flash","แฟลชการ์ด"],["chal","แชลเลนจ์"],["life","ชุมชน"],["coach","โค้ช"]];
 async function openMissionMgr(){
   if(SERVER){ const r=await api("adminListMissions"); if(r&&r.ok)MISS_ADMIN=r.missions||[]; }
   else { MISS_ADMIN=(MISSIONS||[]).map((m,i)=>({...m,id:'local'+i,active:true,order:i+1})); }
@@ -2667,6 +2675,27 @@ async function doLogin(){
   }catch(e){ err.textContent="เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; }
   finally{ if(btn){btn.disabled=false;btn.dataset.busy="";btn.textContent=btn.dataset.label||"เข้าสู่ระบบ";} }
 }
+/* =================== PRODUCT TRAINING (ฝัง product-training.html) ===================
+   หน้า Product Training ส่งผลคะแนนกลับมาด้วย postMessage → บันทึกผ่าน api("logProductTraining")
+   เซิร์ฟเวอร์เป็นคนตัดสินว่าจะให้ XP เท่าไร (ดูโค้ด Apps Script ที่แนบให้) */
+SCREENS.product=()=>`<div class="pt-wrap an d1"><div class="pt-bar"><b>🧴 Product Training</b><span>คู่มือสินค้า · สแกนอาการ · ซ้อมคุยกับลูกค้า — ทำแบบทดสอบ/ซ้อมขายผ่านเกณฑ์รับ XP</span><a href="product-training.html" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></div><iframe id="pt-frame" src="product-training.html?embed=1" title="Product Training" allow="microphone; autoplay"></iframe></div>`;
+function ptSendUser(){const f=document.getElementById("pt-frame");if(f&&f.contentWindow)f.contentWindow.postMessage({type:"enf-user",user:{name:ME.name,fullName:ME.fullName||"",team:ME.team}},location.origin);}
+window.addEventListener("message",async e=>{
+  if(e.origin!==location.origin)return;
+  const d=e.data||{};
+  if(d.type==="enf-pt-ready"){ptSendUser();return;}
+  if(d.type!=="enf-pt")return;
+  const kind=String(d.kind||"").slice(0,20), title=String(d.title||"").slice(0,120), score=Math.max(0,Math.min(100,Math.round(+d.score||0)));
+  if(!SERVER){toast("โหมดเดโม่ — คะแนนไม่ถูกบันทึก");return;}
+  try{
+    const r=await api("logProductTraining",{kind,title,score});
+    if(r&&r.ok){
+      if(r.points!=null)ME.xp=r.points; if(r.coins!=null)ME.coins=r.coins; refreshChips();
+      if(r.awarded>0){toast(`🎉 +${r.awarded} XP จาก Product Training`);burst();}
+      else if(r.msg)toast(r.msg);
+    }
+  }catch(err){}
+});
 function enterApp(){
   document.getElementById("login").style.display="none";
   document.getElementById("app").style.display="block";

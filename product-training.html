@@ -3469,6 +3469,7 @@ function bmGameEnd(){
   const g=bmGame,n=g.res.filter(Boolean).length,t=g.qs.length;
   const msg=n===t?'🏆 เป๊ะทุกข้อ! แม่นเรื่องอาการ → สินค้าแล้ว':n>=t*0.75?'🔥 เก่งมาก! อีกนิดเดียวก็เต็ม':n>=t*0.5?'👍 ใช้ได้ ลองโหมดสำรวจทบทวนอีกรอบ':'📚 ลองกดสำรวจแต่ละจุดแล้วกลับมาเล่นใหม่นะ';
   if(n===t&&typeof simConfetti==='function')simConfetti();
+  if(window.ENF_REPORT)ENF_REPORT('bodymap','เกมสแกนอาการ',Math.round(n/t*100));
   document.getElementById('bm-panel').innerHTML=`<div class="bm-card bm-welcome"><div class="big">${n===t?'🏆':n>=t*0.5?'🎯':'🧠'}</div>
   <h3>ได้ ${n}/${t} ข้อ · ${n*10} คะแนน</h3><p>${msg}</p>
   <div style="margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="bm-btn" onclick="bmStartGame()">🔁 เล่นอีกรอบ</button><button class="bm-btn ghost" onclick="bmSetMode('explore',document.querySelector('.bm-mode[data-m=explore]'))">🔍 กลับไปสำรวจ</button></div></div>`;
@@ -3824,6 +3825,7 @@ function simEnd(){
   const s=simS,sc=s.sc,max=sc.steps.length*10,pct=Math.round(s.score/max*100);
   let g=pct>=90?'S':pct>=75?'A':pct>=55?'B':'C';if(s.viol.length&&g!=='C')g=s.viol.length>1?'C':'B';
   simSaveBest(sc.id,pct,g);
+  if(window.ENF_REPORT)ENF_REPORT('sim','ซ้อมขาย: '+(sc.title||sc.name||sc.id),s.viol.length?Math.min(pct,50):pct);
   const title={S:'สุดยอดเซลส์มืออาชีพ! 🏆',A:'เก่งมาก ปิดการขายได้สวย 🔥',B:'ผ่าน แต่ยังพัฒนาได้อีก 👍',C:'ลองใหม่อีกรอบนะ 💪'}[g];
   const sub=s.viol.length?`พบการตอบผิดข้อห้าม ${s.viol.length} ครั้ง เกรดถูกจำกัดไว้`:'ไม่ผิดข้อห้ามเลย ยอดเยี่ยม!';
   const prods=sc.prods.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
@@ -4273,6 +4275,7 @@ function ansQ(c,a,exp){
 function nextQ(){qIdx++;renderQ();}
 function renderResult(){
   const pct=Math.round(qScore/qQs.length*100),pass=pct>=70;
+  if(window.ENF_REPORT)ENF_REPORT('quiz','แบบทดสอบสินค้า',pct);
   document.getElementById('qcont').innerHTML=`<div class="qresult">
     <div class="qr-pct">${pct}%</div>
     <div style="font-family:var(--display);font-size:20px;font-weight:800;color:${pass?'#1A5A3A':'var(--red)'}">${pass?'ผ่านเกณฑ์ — พร้อมขาย':'ยังไม่ผ่าน — ทบทวนแล้วลองใหม่'}</div>
@@ -5335,6 +5338,7 @@ ${transcript()}
   function renderScore(j){
     const c=CH,s=Math.max(0,Math.min(100,Math.round(+j.total||0))),col=s>=80?'#00B894':s>=60?'#F0A500':'#E8363D';
     const best=LS.get('enf_ail_best',null);if(!best||s>best.s)LS.set('enf_ail_best',{s,p:c.per.lbl+' · '+c.z.th});
+    if(window.ENF_REPORT)ENF_REPORT('aichat','ซ้อมคุยกับ AI: '+c.z.th,(j.violations||[]).length?Math.min(s,50):s);
     const rank=s>=90?'🏆 ปรมาจารย์การขาย':s>=80?'🌟 มือโปร':s>=60?'👍 ใช้ได้ ฝึกอีกนิด':'💪 สู้ต่อ ลองใหม่อีกรอบ';
     $('#ail-root').innerHTML=`<div class="ail-panel">
       <div class="ail-score">
@@ -5819,5 +5823,24 @@ html.xmas .xdb{text-shadow:0 2px 12px rgba(0,40,15,.45)}
 })();
 </script>
 <!-- ===== /NEW PRODUCT POPUP ===== -->
+<script>
+/* ===== Bridge กับ Enforte Academy: ทำงานเฉพาะตอนถูกเปิดอยู่ภายในแอป Academy ===== */
+(function(){
+  var EMB=window.parent!==window;
+  window.ENF_USER=null;
+  window.ENF_REPORT=function(kind,title,score){
+    if(!EMB)return;
+    try{parent.postMessage({type:'enf-pt',kind:kind,title:String(title||''),score:score},location.origin);}catch(e){}
+  };
+  if(!EMB)return;
+  document.documentElement.classList.add('in-academy');
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin)return;
+    var d=e.data||{};
+    if(d.type==='enf-user'){window.ENF_USER=d.user||null;}
+  });
+  try{parent.postMessage({type:'enf-pt-ready'},location.origin);}catch(e){}
+})();
+</script>
 </body>
 </html>
