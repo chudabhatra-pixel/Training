@@ -395,6 +395,7 @@ svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body{background:var(--bg);letter-spacing:.005em}
 body::before{background:radial-gradient(700px 440px at 100% 0%,rgba(72,110,175,.08),transparent 70%),radial-gradient(620px 420px at 32% 100%,rgba(91,143,59,.06),transparent 70%)}
 .shell{grid-template-columns:var(--side) minmax(0,1fr)}
+@media(max-width:999px){.shell{grid-template-columns:1fr}} /* fix: มือถือ เนื้อหาถูกบีบเหลือ 270px */
 .side{padding:22px 16px 18px;gap:3px;color:#DCE4F1;background:linear-gradient(180deg,#111D36 0%,#0D172B 100%);border-right:1px solid rgba(255,255,255,.07);backdrop-filter:none;box-shadow:10px 0 32px -26px rgba(5,12,28,.8)}
 .side .brand{margin:0 2px 12px;padding:13px 14px;background:#FFFFFF;border-radius:14px;box-shadow:0 8px 22px -18px rgba(0,0,0,.8)}
 .side .brand img{width:148px;margin:auto}
