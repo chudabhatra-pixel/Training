@@ -2679,7 +2679,8 @@ async function doLogin(){
 /* =================== PRODUCT TRAINING (ฝัง product-training.html) ===================
    หน้า Product Training ส่งผลคะแนนกลับมาด้วย postMessage → บันทึกผ่าน api("logProductTraining")
    เซิร์ฟเวอร์เป็นคนตัดสินว่าจะให้ XP เท่าไร (ดูโค้ด Apps Script ที่แนบให้) */
-SCREENS.product=()=>`<div class="pt-wrap an d1"><div class="pt-bar"><b>🧴 Product Training</b><span>คู่มือสินค้า · สแกนอาการ · ซ้อมคุยกับลูกค้า — ทำแบบทดสอบ/ซ้อมขายผ่านเกณฑ์รับ XP</span><a href="product-training.html" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></div><iframe id="pt-frame" src="product-training.html?embed=1" title="Product Training" allow="microphone; autoplay"></iframe></div>`;
+const PT_VER="20261130-2"; /* เปลี่ยนค่านี้ทุกครั้งที่อัปเดต product-training.html เพื่อไม่ให้เบราว์เซอร์ใช้ไฟล์เก่า */
+SCREENS.product=()=>`<div class="pt-wrap an d1"><div class="pt-bar"><b>🧴 Product Training</b><span>คู่มือสินค้า · สแกนอาการ · ซ้อมคุยกับลูกค้า — ทำแบบทดสอบ/ซ้อมขายผ่านเกณฑ์รับ XP</span><a href="product-training.html?v=${PT_VER}" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></div><iframe id="pt-frame" src="product-training.html?embed=1&v=${PT_VER}" title="Product Training" allow="microphone; autoplay"></iframe></div>`;
 function ptSendUser(){const f=document.getElementById("pt-frame");if(f&&f.contentWindow)f.contentWindow.postMessage({type:"enf-user",user:{name:ME.name,fullName:ME.fullName||"",team:ME.team}},location.origin);}
 window.addEventListener("message",async e=>{
   if(e.origin!==location.origin)return;
