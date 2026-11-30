@@ -5823,6 +5823,9 @@ html.xmas .xdb{text-shadow:0 2px 12px rgba(0,40,15,.45)}
 })();
 </script>
 <!-- ===== /NEW PRODUCT POPUP ===== -->
+<style>/* fix: จอ 1121–1440px (และตอนฝังใน Academy) คอลัมน์ซ้ายแคบจนนับถอยหลังล้นทับการ์ด Learning Path → ซ้อนเป็นแถวเดียว */
+@media(max-width:1440px){.hero-banner{grid-template-columns:minmax(0,1fr);gap:28px}.hero-path-card{max-width:680px}}
+</style>
 <script>
 /* ===== Bridge กับ Enforte Academy: ทำงานเฉพาะตอนถูกเปิดอยู่ภายในแอป Academy ===== */
 (function(){
