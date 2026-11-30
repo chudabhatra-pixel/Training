@@ -560,7 +560,7 @@ function initials(n){return n.replace(/\(.*\)/,'').trim().slice(0,2);}
 function avImg(photo,name){return photo?`<img src="${photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"/>`:initials(name);}
 /* อัปโหลดรูปเข้า Drive (server) แล้วคืน URL; เดโม่คืน dataURL เดิม */
 async function uploadImage(dataUrl,kind){ if(!SERVER) return dataUrl; try{const r=await api("uploadImage",{dataUrl,kind});return r.ok?r.url:dataUrl;}catch(e){return dataUrl;} }
-let ME={ id:"FR001", name:"คุณเดโม่", team:"Fresh", role:"admin", coins:0, xp:0, streak:0, rank:"—", checkedToday:false, photo:"", checkinDays:0, monthDays:30 };
+let ME={ id:"FR001", name:"คุณเดโม่", team:"Fresh", role:"user", coins:0, xp:0, streak:0, rank:"—", checkedToday:false, photo:"", checkinDays:0, monthDays:30 };
 let TOP=[];
 let TEAMS=null;
 let CHALLENGES=[
@@ -730,7 +730,7 @@ function railSum(){return `
 function railTop(){ if(!TOP.length) return `<div style="color:var(--muted-2);font-size:13px;padding:6px 0">ยังไม่มีอันดับ — เริ่มเก็บแต้มกันเลย!</div>`;
   return TOP.slice(0,3).map((u,i)=>`<div class="lb"><div class="r g${i+1}">${i+1}</div><div class="av" style="background:${avc(u.n)}">${initials(u.n)}</div><div class="n">${u.n}<div class="tm">${u.t}</div></div><div class="p">${u.p.toLocaleString()}</div></div>`).join("");}
 function railAnn(){ if(!ANNOUNCE.length) return `<div style="color:var(--muted-2);font-size:13px;padding:6px 0">ยังไม่มีประกาศ</div>`;
-  return ANNOUNCE.map(a=>`<div class="annr"><div class="i">${a.ic}</div><div><div class="t">${a.t}</div><div class="s">${a.s}</div></div></div>`).join("");}
+  return ANNOUNCE.map(a=>`<div class="annr"><div class="i">${esc(a.ic)}</div><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s)}</div></div></div>`).join("");}
 function refreshRail(){ paintIdentity(); const s=document.getElementById("rail-sum");if(s)s.innerHTML=railSum(); const t=document.getElementById("rail-top");if(t)t.innerHTML=railTop(); const a=document.getElementById("rail-ann");if(a)a.innerHTML=railAnn(); }
 
 /* ---------- ภารกิจวันนี้ (ดึงจากชีต Missions) ---------- */
@@ -813,7 +813,7 @@ ${experienceCards()}
  ${railHTML()}
 </div>`;
 function tile(r,c,e,t,d,tag,dl){const ic=ICONS[r]?`<img src="${ICONS[r]}" alt="" style="width:56px;height:56px;object-fit:contain;margin-top:-2px">`:e;return `<button class="tile ${c} an ${dl||''}" onclick="go('${r}')"><span class="orb"></span>${tag?`<span class="tag">${tag}</span>`:''}<span class="e">${ic}</span><b>${t}</b><span>${d}</span></button>`;}
-function homeAnnHTML(){return ANNOUNCE.length?ANNOUNCE.slice(0,3).map(a=>`<div class="annr"><div class="i">${a.ic}</div><div><div class="t">${a.t}</div><div class="s">${a.s||''}</div></div></div>`).join(""):'<p style="color:var(--muted);font-size:13px;padding:6px 0">ยังไม่มีประกาศ</p>';}
+function homeAnnHTML(){return ANNOUNCE.length?ANNOUNCE.slice(0,3).map(a=>`<div class="annr"><div class="i">${esc(a.ic)}</div><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s||'')}</div></div></div>`).join(""):'<p style="color:var(--muted);font-size:13px;padding:6px 0">ยังไม่มีประกาศ</p>';}
 function mission(ic,t,s,rt,onc){return `<div class="rowi" style="cursor:pointer" onclick="${onc}"><div class="ic">${ic}</div><div class="tx"><b>${t}</b><span>${s}</span></div><div class="rt">${rt}</div></div>`;}
 function checkinHTML(){
   const days=(ME.checkinDays||0), goal=ME.monthDays||30, off=(2*Math.PI*43)*(1-Math.min(1,days/goal));
@@ -1023,11 +1023,11 @@ ${heroHTML("pink","company lifestyle","ไลฟ์สไตล์ · แชร�
 <div class="sect an d3">📸 ฟีดทีม <span class="rule"></span></div>
 <div class="grid2"><div class="feed" id="feed">${FEED.map(feedHTML).join("")}</div>${railHTML()}</div>`;
 function feedHTML(p){const rk=Object.keys(p.react);const person=[p.name,p.fullName].filter(Boolean).join(" · ");return `<div class="post an" data-id="${p.id}">
- <div class="ph"><div class="av" style="background:${avc(p.name)};overflow:hidden">${avImg(p.av,p.name)}</div><div class="phx"><div class="nm">${person}</div><div class="mt">${p.team} · ${p.time}</div></div>${(p.canEdit||p.canDelete)?`<div class="pmenu-wrap"><button class="pmenu-btn" onclick="togglePostMenu(event,'${p.id}')">⋯</button><div class="pmenu" id="pm-${p.id}" hidden>${p.canEdit?`<button onclick="editPost('${p.id}')">✏️ แก้ไข</button>`:''}${p.canDelete?`<button class="del" onclick="deletePost('${p.id}')">🗑️ ลบโพสต์</button>`:''}</div></div>`:''}</div>
- <div class="cap">${p.cap}</div>
- ${p.photo?`<div class="img"><img src="${p.photo}" alt="ภาพจากโพสต์ของ ${p.name}" loading="lazy"/></div>`:''}
+ <div class="ph"><div class="av" style="background:${avc(p.name)};overflow:hidden">${avImg(p.av,p.name)}</div><div class="phx"><div class="nm">${esc(person)}</div><div class="mt">${esc(p.team)} · ${esc(p.time)}</div></div>${(p.canEdit||p.canDelete)?`<div class="pmenu-wrap"><button class="pmenu-btn" onclick="togglePostMenu(event,'${p.id}')">⋯</button><div class="pmenu" id="pm-${p.id}" hidden>${p.canEdit?`<button onclick="editPost('${p.id}')">✏️ แก้ไข</button>`:''}${p.canDelete?`<button class="del" onclick="deletePost('${p.id}')">🗑️ ลบโพสต์</button>`:''}</div></div>`:''}</div>
+ <div class="cap">${esc(p.cap)}</div>
+ ${p.photo?`<div class="img"><img src="${esc(p.photo)}" alt="ภาพจากโพสต์ของ ${esc(p.name)}" loading="lazy"/></div>`:''}
  <div class="reacts">${["❤️","🔥","👏","💪","😍","🎉"].map(e=>`<button class="rx ${p.my===e?'on':''}" onclick="reactPost('${p.id}','${e}')">${e}<span>${p.react[e]||0}</span></button>`).join("")}</div>
- <div class="cmts">${p.cmts.map(c=>`<div class="cmt"><b>${c.n}</b> ${c.t}</div>`).join("")}
+ <div class="cmts">${p.cmts.map(c=>`<div class="cmt"><b>${esc(c.n)}</b> ${esc(c.t)}</div>`).join("")}
    <div class="cmt-add"><input class="cmt-in" id="ci-${p.id}" placeholder="แสดงความคิดเห็น..." onkeydown="if(event.key==='Enter')addComment('${p.id}')"/><button class="cmt-send" onclick="addComment('${p.id}')">ส่ง</button></div>
  </div></div>`;}
 function reactPost(id,e){const p=FEED.find(x=>String(x.id)===String(id));if(!p)return;if(p.my===e){p.react[e]=Math.max(0,(p.react[e]||0)-1);p.my=null;}else{if(p.my)p.react[p.my]=Math.max(0,(p.react[p.my]||0)-1);p.react[e]=(p.react[e]||0)+1;p.my=e;}
@@ -1145,12 +1145,12 @@ ${heroHTML("teal","sharing marketplace","แบ่งปัน · ซื้อ �
 <div class="listings an d2" id="mlist">${LISTINGS.filter(l=>SF==="all"||l.kind===SF).map(listingHTML).join("")||'<p style="color:var(--muted)">ยังไม่มีประกาศในหมวดนี้</p>'}</div>`;
 function setSF(k){SF=k;go("share");}
 function listingHTML(l){const price=l.kind==="free"?`<div class="pr free">ฟรี 💚</div>`:l.kind==="auction"?`<div class="pr">฿${(l.bid||l.price).toLocaleString()} <span style="font-size:11px;color:var(--muted);font-weight:400">ประมูล</span></div>`:`<div class="pr">฿${l.price.toLocaleString()}</div>`;const person=[l.by,l.fullName].filter(Boolean).join(" · ");
- return `<div class="listing"><div class="th" style="background:${l.color}18;color:${l.color}" ${l.photo?`onclick="openListingImage('${l.id}')"`:''}>${l.photo?`<img src="${l.photo}" alt="${l.title}"/>`:l.emoji}</div>
+ return `<div class="listing"><div class="th" style="background:${l.color}18;color:${l.color}" ${l.photo?`onclick="openListingImage('${l.id}')"`:''}>${l.photo?`<img src="${esc(l.photo)}" alt="${esc(l.title)}"/>`:l.emoji}</div>
   <span class="kind k-${l.kind}">${l.kind==="free"?"ให้ฟรี":l.kind==="auction"?"ประมูล":"ขาย"}</span>
-  <div class="lt">${l.title}</div><div class="ld">${l.desc}</div><div style="font-size:12px;color:var(--muted);margin:6px 0 10px">ลงประกาศโดย ${person}</div>${price}
+  <div class="lt">${esc(l.title)}</div><div class="ld">${esc(l.desc)}</div><div style="font-size:12px;color:var(--muted);margin:6px 0 10px">ลงประกาศโดย ${esc(person)}</div>${price}
   <div style="display:flex;gap:8px">${l.kind==="auction"?`<button class="btn btn-g btn-sm" style="flex:1" onclick="bid('${l.id}')">เสนอราคา +50</button>`:`<button class="btn btn-g btn-sm" style="flex:1" onclick="openChat('${l.id}')">${l.kind==="free"?"ขอรับ":"สนใจซื้อ"}</button>`}<button class="btn btn-o btn-sm" onclick="openChat('${l.id}')">💬</button></div>${(l.mine||ME.role==="admin")?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-o btn-sm" style="flex:1" onclick="editListing('${l.id}')">✏️ แก้ไข</button><button class="btn btn-o btn-sm" onclick="delListing('${l.id}')">🗑️ ลบ</button></div>`:''}
  </div>`;}
-function openListingImage(id){const l=LISTINGS.find(x=>String(x.id)===String(id));if(l&&l.photo)modal(`<div class="sh"><div class="ptitle">${l.title}</div><button class="x" onclick="closeModal()">✕</button></div><img src="${l.photo}" alt="${l.title}" style="display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#f6f8f7">`);}
+function openListingImage(id){const l=LISTINGS.find(x=>String(x.id)===String(id));if(l&&l.photo)modal(`<div class="sh"><div class="ptitle">${esc(l.title)}</div><button class="x" onclick="closeModal()">✕</button></div><img src="${esc(l.photo)}" alt="${esc(l.title)}" style="display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#f6f8f7">`);}
 function delListing(id){if(!confirm("ต้องการลบประกาศนี้ใช่ไหม?"))return;if(!SERVER){LISTINGS=LISTINGS.filter(x=>String(x.id)!==String(id));go("share");toast("ลบประกาศแล้ว");return;}api("deleteListing",{id}).then(r=>{if(r&&r.ok){toast("ลบประกาศแล้ว");hydrateListings();}else toast("⚠️ "+((r&&r.msg)||"ลบไม่สำเร็จ"));});}
 let EDIT_LISTING_PHOTO=null;
 function editListing(id){const l=LISTINGS.find(x=>String(x.id)===String(id));if(!l)return;EDIT_LISTING_PHOTO=null;modal(`<div class="sh"><div class="ptitle">✏️ แก้ไขประกาศ</div><button class="x" onclick="closeModal()">✕</button></div><div class="field"><label>ชื่อสินค้า</label><input class="inp" id="el-title" value="${esc(l.title)}"></div><div class="field"><label>รายละเอียด</label><input class="inp" id="el-desc" value="${esc(l.desc)}"></div>${l.kind!=="free"?`<div class="field"><label>ราคา (บาท)</label><input class="inp" id="el-price" type="number" value="${l.price}"></div>`:''}<div class="field"><label>อีโมจิ/ไอคอน</label><input class="inp" id="el-emoji" value="${esc(l.emoji)}" maxlength="2"></div><label class="btn btn-o" style="width:100%;margin-bottom:10px;cursor:pointer">📷 เปลี่ยนรูปสินค้า<input type="file" accept="image/*" hidden onchange="pickEditListingImage(this)"></label><div id="el-prev">${l.photo?`<img src="${l.photo}" style="width:100%;max-height:180px;object-fit:contain;border-radius:14px;background:#f6f8f7;margin-bottom:10px">`:''}</div><button class="btn btn-g" style="width:100%" onclick="saveListing('${l.id}')">บันทึกการแก้ไข</button>`);}
@@ -1177,11 +1177,11 @@ async function submitPost(){const t=document.getElementById("p-title").value.tri
 /* ---------- CHAT (marketplace inbox) ---------- */
 let THREADS={};
 function openChat(id){const l=LISTINGS.find(x=>String(x.id)===String(id));if(!l)return;const k=(SERVER?("L"+id+":"+ME.id):("L"+id));if(!THREADS[k])THREADS[k]={title:l.title,who:l.by,emoji:l.emoji,color:l.color,sub:l.kind==="free"?"ให้ฟรี":"฿"+(l.bid||l.price).toLocaleString(),lid:id,msgs:[]};openThread(k);}
-function openThread(k){const t=THREADS[k];modal(`<div class="sh"><div class="av" style="background:${t.color}22;color:${t.color};width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px">${t.emoji}</div><div><div class="ptitle" style="font-size:16px">${t.title}</div><div style="font-size:12px;color:var(--muted)">${t.sub} · ${t.who}</div></div><button class="x" onclick="closeModal()">✕</button></div>
+function openThread(k){const t=THREADS[k];modal(`<div class="sh"><div class="av" style="background:${t.color}22;color:${t.color};width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px">${t.emoji}</div><div><div class="ptitle" style="font-size:16px">${esc(t.title)}</div><div style="font-size:12px;color:var(--muted)">${t.sub} · ${t.who}</div></div><button class="x" onclick="closeModal()">✕</button></div>
  <div id="chat" style="max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><div style="text-align:center;font-size:12px;color:var(--muted-2);margin:6px 0">แชทกับ ${t.who}</div>${t.msgs.map(m=>chatB(m)).join("")}</div>
  <div class="cmt-add"><input class="cmt-in" id="msg-in" placeholder="พิมพ์ข้อความ..." onkeydown="if(event.key==='Enter')sendMsg('${k}')"/><button class="cmt-send" onclick="sendMsg('${k}')">ส่ง</button></div>`);
  if(SERVER)api("getThread",{threadId:k}).then(r=>{if(r.ok){THREADS[k].msgs=r.msgs;const c=document.getElementById("chat");if(c)c.innerHTML=`<div style="text-align:center;font-size:12px;color:var(--muted-2);margin:6px 0">แชทกับ ${t.who}</div>`+r.msgs.map(chatB).join("");}});}
-function chatB(m){return `<div style="align-self:${m.me?'flex-end':'flex-start'};max-width:78%;background:${m.me?'var(--green)':'var(--surface-2)'};color:${m.me?'#fff':'var(--ink)'};padding:9px 13px;border-radius:14px;font-size:13.5px">${m.t}</div>`;}
+function chatB(m){return `<div style="align-self:${m.me?'flex-end':'flex-start'};max-width:78%;background:${m.me?'var(--green)':'var(--surface-2)'};color:${m.me?'#fff':'var(--ink)'};padding:9px 13px;border-radius:14px;font-size:13.5px">${esc(m.t)}</div>`;}
 function sendMsg(k){const inp=document.getElementById("msg-in");const t=inp.value.trim();if(!t)return;THREADS[k].msgs.push({me:true,t});document.getElementById("chat").insertAdjacentHTML("beforeend",chatB({me:true,t}));inp.value="";
  const c=document.getElementById("chat");c.scrollTop=c.scrollHeight;
  if(SERVER){api("sendMessage",{listingId:THREADS[k].lid,text:t});return;}
@@ -1598,7 +1598,7 @@ ${heroHTML("amber","training & events","ปฏิทินอบรม & กิ�
    <div id="events-box">${eventsHTML()}</div>
  </div>
  <div class="sect an d3">📣 ประกาศ <span class="rule"></span>${ME.role==="admin"?`<button class="pill solid" onclick="openAnnounce()" style="color:#2952c8">➕ เพิ่ม / จัดการ</button>`:''}</div>
- <div class="card an d3" id="calendar-ann">${ANNOUNCE.length?ANNOUNCE.map(a=>ME.role==="admin"?annAdminRow(a):`<div class="annr"><div class="i">${a.ic}</div><div><div class="t">${a.t}</div><div class="s">${a.s||''}</div></div></div>`).join(""):'<p style="color:var(--muted);font-size:13px">ยังไม่มีประกาศ</p>'}</div>
+ <div class="card an d3" id="calendar-ann">${ANNOUNCE.length?ANNOUNCE.map(a=>ME.role==="admin"?annAdminRow(a):`<div class="annr"><div class="i">${esc(a.ic)}</div><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s||'')}</div></div></div>`).join(""):'<p style="color:var(--muted);font-size:13px">ยังไม่มีประกาศ</p>'}</div>
  <div class="sect an d3">📊 Poll / โหวต <span class="rule"></span>${ME.role==="admin"?`<button class="pill solid" onclick="openPollMgr()" style="color:#2f8f6b">✏️ จัดการ</button>`:''}</div>
  <div class="card an d3" id="poll-card">${pollHTML()}</div>
  <div class="sect an d4">💬 Quick Feedback <span class="rule"></span></div>
@@ -2636,8 +2636,8 @@ function closeActivity(){document.getElementById("act").classList.remove("show")
 function paintAct(){
   let body;
   const empty=t=>`<div style="text-align:center;color:var(--muted-2);font-size:13px;padding:26px 10px">${t}</div>`;
-  if(ATAB==="noti"){const was=NOTIFS.map(n=>n.unread);NOTIFS.forEach(n=>n.unread=false);if(SERVER)api("markNotifsRead");body=NOTIFS.length?NOTIFS.map((n,i)=>`<div class="actrow ${was[i]?'unread':''}" onclick="notifGo('${n.ref||''}')"><div class="ic">${n.ic}</div><div class="tx"><div>${n.text}</div><div class="tm">${n.time}</div></div></div>`).join(""):empty("🔔 ยังไม่มีการแจ้งเตือน");}
-  else{body=ANNOUNCE.length?ANNOUNCE.map(a=>`<div class="actrow"><div class="ic">${a.ic}</div><div class="tx"><div>${a.t}</div><div class="tm">${a.s}</div></div></div>`).join(""):empty("📣 ยังไม่มีประกาศ");}
+  if(ATAB==="noti"){const was=NOTIFS.map(n=>n.unread);NOTIFS.forEach(n=>n.unread=false);if(SERVER)api("markNotifsRead");body=NOTIFS.length?NOTIFS.map((n,i)=>`<div class="actrow ${was[i]?'unread':''}" onclick="notifGo('${n.ref||''}')"><div class="ic">${n.ic}</div><div class="tx"><div>${esc(n.text)}</div><div class="tm">${n.time}</div></div></div>`).join(""):empty("🔔 ยังไม่มีการแจ้งเตือน");}
+  else{body=ANNOUNCE.length?ANNOUNCE.map(a=>`<div class="actrow"><div class="ic">${esc(a.ic)}</div><div class="tx"><div>${esc(a.t)}</div><div class="tm">${esc(a.s)}</div></div></div>`).join(""):empty("📣 ยังไม่มีประกาศ");}
   document.getElementById("act-body").innerHTML=`<div class="ptitle" style="font-size:17px;margin-bottom:12px">การแจ้งเตือน</div>
    <div class="seg" style="margin-bottom:6px"><button class="${ATAB==='noti'?'on':''}" onclick="setAT('noti')">แจ้งเตือน</button><button class="${ATAB==='ann'?'on':''}" onclick="setAT('ann')">ประกาศ</button></div>
    <div class="actlist">${body}</div>`;
