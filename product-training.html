@@ -4525,7 +4525,7 @@ showScript('open',document.querySelector('.sc-tab'));
   const key=(y,m,d)=>y*10000+m*100+d;
   function unlocked(x){const t=bkkNow();return key(t.y,t.m,t.d)>=key(x.y,x.m,x.d);}
   function isToday(x){const t=bkkNow();return key(t.y,t.m,t.d)===key(x.y,x.m,x.d);}
-  function dayProduct(n){const list=(window.PRODUCTS||[]).filter(p=>!/_box$/.test(p.id));return list[(n*7+3)%list.length];}
+  function dayProduct(n){const list=((typeof PRODUCTS!=='undefined'&&PRODUCTS)||window.PRODUCTS||[]).filter(p=>!/_box$/.test(p.id));return list[(n*7+3)%list.length];}
   window.xmAdvent=function(){
     const opened=LS.get('enf_xm_adv',[]),t=bkkNow();
     const pre=key(t.y,t.m,t.d)<key(2026,11,1)?Math.ceil((Date.UTC(2026,11,1)-Date.UTC(t.y,t.m,t.d))/864e5):0;
@@ -4538,7 +4538,7 @@ showScript('open',document.querySelector('.sc-tab'));
       d.classList.add('open');d.classList.remove('today');const o=LS.get('enf_xm_adv',[]);if(!o.includes(x.n)){o.push(x.n);LS.set('enf_xm_adv',o);xmJingle(true);}
       if(x.n===32&&window.xmFireworks)xmFireworks(6);
       const p=dayProduct(x.n);if(!p)return;const sp=SPECIAL[x.n];
-      m.querySelector('#xm-tip').innerHTML=`<div class="xm-tipcard"><img src="${(window.IMGS||{})[p.img]||''}" alt=""><div><div class="d">${sp?sp[0]+' '+sp[1]+' · ':'🎄 '}เคล็ดลับวันที่ ${x.d} ${x.lbl}</div><b>${p.name}</b><p>${(p.benefits||[])[0]||''} · วิธีทาน: ${p.dosage||''}</p><button onclick="this.closest('.xm-modal').remove();openDP('${p.id}')">ดูรายละเอียดสินค้า →</button></div></div>`;
+      m.querySelector('#xm-tip').innerHTML=`<div class="xm-tipcard"><img src="${((typeof IMGS!=='undefined'&&IMGS)||window.IMGS||{})[p.img||p.id]||''}" alt=""><div><div class="d">${sp?sp[0]+' '+sp[1]+' · ':'🎄 '}เคล็ดลับวันที่ ${x.d} ${x.lbl}</div><b>${p.name}</b><p>${(p.benefits||[])[0]||''} · วิธีทาน: ${p.dosage||''}</p><button onclick="this.closest('.xm-modal').remove();openDP('${p.id}')">ดูรายละเอียดสินค้า →</button></div></div>`;
       m.querySelector('#xm-tip').scrollIntoView({behavior:'smooth',block:'nearest'});
     }));
   };
