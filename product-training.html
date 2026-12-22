@@ -136,6 +136,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(248,251,247,
 .dp-content{}
 .dp-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px}
 .dp-name{font-family:var(--display);font-size:clamp(36px,4vw,56px);font-weight:900;letter-spacing:-0.03em;line-height:0.95;color:var(--ink);margin-bottom:32px}
+.dp-video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;margin-bottom:8px}
 .dp-sec-title{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink3);margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 .dp-ings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dp-ing{padding:14px 16px;border:1px solid var(--rule);background:var(--canvas);transition:border-color .15s}
@@ -1611,6 +1612,7 @@ window.FEST_SEASON=function(){var d=new Date(Date.now()+7*36e5),k=d.getUTCFullYe
       <div class="dp-content">
         <div class="dp-eyebrow eyebrow" id="dp-cat">—</div>
         <div class="dp-name" id="dp-name">—</div>
+        <div id="dp-vid"></div>
         <div class="dp-sec-title">ส่วนประกอบ / Ingredients</div>
         <div class="dp-ings" id="dp-ings"></div>
         <div class="dp-sec-title">ประโยชน์ / Benefits</div>
@@ -4085,6 +4087,10 @@ function openDP(id){
     ${(()=>{const f=FDA_REGISTRATION[p.id];return f&&f.number
       ? `<a class="dp-badge dp-fda-link" href="https://oryor.com/check-product-serial?serial=${encodeURIComponent(f.number)}" target="_blank" rel="noopener" title="กดเพื่อตรวจสอบเลขนี้ที่เว็บ อย. (oryor.com)">${(p.topical?'เลขที่ใบรับจดแจ้ง ':'เลข อย. ')+f.number}${f.status==='หมดอายุ'?' · หมดอายุ':''} <span aria-hidden="true">↗</span></a>`
       : `<span class="dp-badge" title="ไม่พบเลขทะเบียนในไฟล์ที่แนบมา">เลข อย.: ${f?f.status:'ไม่พบข้อมูล'}</span>`;})()}`;
+  // Product video (วิดีโอแนะนำสินค้า)
+  const PV={cytonix:['cytonix_intro.mp4?v=2','cytonix_poster.jpg?v=2'],lameral:['lameral_intro.mp4?v=2','lameral_poster.jpg?v=2']};
+  const dv=document.getElementById('dp-vid');
+  if(dv){const v=PV[p.id];dv.innerHTML=v?`<div class="dp-sec-title">🎬 วิดีโอแนะนำสินค้า</div><video class="dp-video" controls playsinline preload="none" poster="${v[1]}" src="${v[0]}"></video>`:'';}
   // Ingredients
   document.getElementById('dp-ings').innerHTML=p.ingredients.map(i=>`
     <div class="dp-ing">
@@ -4128,6 +4134,7 @@ function openDP(id){
   document.body.classList.add('modal-open');
 }
 function closeDP(){
+  const dvv=document.querySelector('#dp-vid video');if(dvv)dvv.pause();
   document.getElementById('dp').classList.remove('on');
   document.body.classList.remove('modal-open');
 }
