@@ -4088,7 +4088,7 @@ function openDP(id){
       ? `<a class="dp-badge dp-fda-link" href="https://oryor.com/check-product-serial?serial=${encodeURIComponent(f.number)}" target="_blank" rel="noopener" title="กดเพื่อตรวจสอบเลขนี้ที่เว็บ อย. (oryor.com)">${(p.topical?'เลขที่ใบรับจดแจ้ง ':'เลข อย. ')+f.number}${f.status==='หมดอายุ'?' · หมดอายุ':''} <span aria-hidden="true">↗</span></a>`
       : `<span class="dp-badge" title="ไม่พบเลขทะเบียนในไฟล์ที่แนบมา">เลข อย.: ${f?f.status:'ไม่พบข้อมูล'}</span>`;})()}`;
   // Product video (วิดีโอแนะนำสินค้า)
-  const PV={cytonix:['cytonix_intro.mp4?v=2','cytonix_poster.jpg?v=2'],lameral:['lameral_intro.mp4?v=2','lameral_poster.jpg?v=2']};
+  const PV={kiwigold:['kiwigold_intro.mp4?v=3','kiwigold_poster.jpg?v=1'],cytonix:['cytonix_intro.mp4?v=2','cytonix_poster.jpg?v=2'],lameral:['lameral_intro.mp4?v=2','lameral_poster.jpg?v=2']};
   const dv=document.getElementById('dp-vid');
   if(dv){const v=PV[p.id];dv.innerHTML=v?`<div class="dp-sec-title">🎬 วิดีโอแนะนำสินค้า</div><video class="dp-video" controls playsinline preload="none" poster="${v[1]}" src="${v[0]}"></video>`:'';}
   // Ingredients
